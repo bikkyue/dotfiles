@@ -23,7 +23,6 @@ in
     with pkgs;
     [
       fastfetch
-      gh
       vim
 
       # 開発用
@@ -44,6 +43,16 @@ in
     settings.user = {
       name = "bikkyue";
       email = "121682296+bikkyue@users.noreply.github.com";
+    };
+  };
+
+  # GitHub CLI（git の https 認証に gh のトークンを使う）
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true;
+    settings = {
+      git_protocol = "https";
+      aliases.co = "pr checkout";
     };
   };
 
