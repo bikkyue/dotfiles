@@ -1,12 +1,14 @@
 {
-  isNixOS ? false,
+  config,
   lib,
   pkgs,
-  username,
   ...
 }:
 
 let
+  username = "bikkyue";
+  isNixOS = builtins.pathExists /etc/NIXOS;
+
   # npm パッケージを毎回最新版で実行するコマンドを作る
   npxBin =
     name: package:
@@ -18,6 +20,8 @@ in
   home.username = username;
   home.homeDirectory =
     if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${username}" else "/home/${username}";
+
+  nixpkgs.config.allowUnfree = true;
 
   home.packages =
     with pkgs;
@@ -183,5 +187,9 @@ in
   # 最初に導入した Home Manager のリリース（HM を更新しても変えない）
   home.stateVersion = "24.11";
 
-  programs.home-manager.enable = true;
+  # home-manager コマンドが nix-channel の Home Manager を使うようにする（nix-channel --update で更新される）
+  programs.home-manager = {
+    enable = true;
+    path = "${config.home.homeDirectory}/.nix-defexpr/channels/home-manager";
+  };
 }

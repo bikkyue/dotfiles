@@ -4,6 +4,7 @@ set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 USERNAME="bikkyue"
+CHANNELS_DIR="$HOME/.nix-defexpr/channels"
 
 install_nix() {
     if command -v nix &> /dev/null; then
@@ -27,17 +28,16 @@ install_nix() {
     esac
 }
 
-enable_flakes() {
-    local nix_conf="$HOME/.config/nix/nix.conf"
-
-    if [ -f "$nix_conf" ] && grep -q "experimental-features" "$nix_conf"; then
-        echo "[skip] Flakes are already enabled."
-        return
+setup_channels() {
+    # NixOS では <nixpkgs> にシステム（nixos-config）の nixpkgs を使う
+    if [ ! -e /etc/NIXOS ]; then
+        echo "[setup] Adding nixpkgs channel..."
+        nix-channel --add https://nixos.org/channels/nixpkgs-unstable nixpkgs
     fi
 
-    echo "[setup] Enabling Nix flakes..."
-    mkdir -p "$(dirname "$nix_conf")"
-    echo "experimental-features = nix-command flakes" >> "$nix_conf"
+    echo "[setup] Adding home-manager channel..."
+    nix-channel --add https://github.com/nix-community/home-manager/archive/master.tar.gz home-manager
+    nix-channel --update
 }
 
 apply_home_manager() {
@@ -54,18 +54,17 @@ apply_home_manager() {
             ;;
     esac
 
-    local target="${USERNAME}"
-    local extra_args=(--impure)
+    local config="${DOTFILES_DIR}/home.nix"
     if [ -e /etc/NIXOS ]; then
-        target="$(hostname)"
-        extra_args=()
+        config="${DOTFILES_DIR}/hosts/$(hostname)/home.nix"
     fi
 
-    echo "[install] Applying Home Manager configuration ${target}..."
-    nix run home-manager/master -- switch \
-        --flake "path:${DOTFILES_DIR}#${target}" \
-        "${extra_args[@]}" \
-        -b backup
+    # 初回は home-manager コマンドがないため、チャンネルからビルドして使う
+    local hm
+    hm="$(nix-build --no-out-link "${CHANNELS_DIR}/home-manager" -A home-manager)"
+
+    echo "[install] Applying Home Manager configuration ${config}..."
+    "${hm}/bin/home-manager" switch -f "${config}" -b backup
 }
 
 main() {
@@ -73,8 +72,8 @@ main() {
 
     if [ ! -e /etc/NIXOS ]; then
         install_nix
-        enable_flakes
     fi
+    setup_channels
     apply_home_manager
 
     echo "=== Setup Complete ==="
