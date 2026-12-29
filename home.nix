@@ -135,7 +135,11 @@ in
     terminal = "screen-256color";
     escapeTime = 0;
     mouse = true;
-    extraConfig = lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+    extraConfig = ''
+      # OSC 52: ssh 越しでも手元のクリップボードにコピーできるようにする
+      set -g set-clipboard on
+      set -as terminal-features ',*:clipboard'
+    '' + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
       bind-key -T copy-mode Enter send-keys -X copy-pipe-and-cancel '${pkgs.wl-clipboard}/bin/wl-copy'
       bind-key -T copy-mode M-w send-keys -X copy-pipe-and-cancel '${pkgs.wl-clipboard}/bin/wl-copy'
       bind-key -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel '${pkgs.wl-clipboard}/bin/wl-copy'
