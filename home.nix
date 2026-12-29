@@ -34,6 +34,7 @@ in
       # Cloudflare
       (npxBin "cf" "cf@latest") # 新CLI（beta）
       cloudflared
+      cloudflare-warp # 1.1.1.1 with WARP (warp-cli)
     ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [ wl-clipboard ];
 
