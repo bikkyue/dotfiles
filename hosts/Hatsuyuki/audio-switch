@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# fuzzelで音声の出力先を選んで切り替える
+sinks=$(LC_ALL=C.UTF-8 pactl list sinks | awk '
+  /^[ \t]*Name: /        { sub(/^[ \t]*Name: /, ""); name = $0 }
+  /^[ \t]*Description: / { sub(/^[ \t]*Description: /, ""); print name "\t" $0 }')
+
+i=$(cut -f2 <<<"$sinks" | fuzzel --dmenu --index --prompt '出力先: ') || exit 0
+[[ $i =~ ^[0-9]+$ ]] || exit 0
+pactl set-default-sink "$(sed -n "$((i + 1))p" <<<"$sinks" | cut -f1)"
