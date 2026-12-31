@@ -120,7 +120,7 @@
     * {
       border: none;
       border-radius: 0;
-      font-family: "NotoSansM Nerd Font Mono";
+      font-family: monospace;
       font-size: 14px;
       min-height: 0;
     }
