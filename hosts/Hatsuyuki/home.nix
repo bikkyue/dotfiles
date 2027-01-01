@@ -38,6 +38,7 @@ in
   imports = [
     ../../home.nix
     ./fcitx5.nix
+    ./session.nix
     ./waybar.nix
   ];
 

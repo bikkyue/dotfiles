@@ -30,9 +30,6 @@ window-rule {
 }
 
 spawn-at-startup "waybar"
-spawn-at-startup "awww-daemon"
-// 壁紙は ~/Pictures/wallpaper.png に置く（なければ何もしない）
-spawn-at-startup "sh" "-c" r#"[ -f "$HOME/Pictures/wallpaper.png" ] || exit 0; until awww query >/dev/null 2>&1; do sleep 0.2; done; exec awww img "$HOME/Pictures/wallpaper.png""#
 spawn-at-startup "fcitx5" "-d"
 hotkey-overlay { }
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
@@ -72,6 +69,19 @@ binds {
     Mod+Shift+4 { screenshot; }
     Mod+Shift+5 { screenshot-window; }
     Mod+Shift+S { screenshot; }
+
+    Super+Alt+L hotkey-overlay-title="Lock the Screen: hyprlock" { spawn "hyprlock"; }
+
+    // niri の標準設定と同じ
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioPause       allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
 
     Mod+Shift+E { quit; }
     Mod+Shift+P { power-off-monitors; }
