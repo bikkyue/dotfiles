@@ -14,7 +14,6 @@ input {
 
 layout {
     gaps 12
-    default-column-width { proportion 0.5; }
     focus-ring { off; }
     border { off; }
 }
