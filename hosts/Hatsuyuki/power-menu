@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# fuzzelで電源の操作を選んで実行する
+menu() { fuzzel --dmenu --index --placeholder '' --lines "$1" --width 24 --prompt "$2"; }
+
+i=$(printf '%s\n' ロック ログアウト スリープ 再起動 シャットダウン | menu 5 '電源: ') || exit 0
+
+# 誤操作で作業中のものを失わないよう、再起動とシャットダウンは確認する
+confirm() { [[ $(printf '%s\n' いいえ はい | menu 2 "$1しますか? ") == 1 ]]; }
+
+case $i in
+  0) pidof hyprlock || exec niri msg action spawn -- hyprlock ;;
+  1) niri msg action quit ;; # niri が確認画面を出す
+  2) systemctl suspend ;;    # ロックは swayidle が行う
+  3) confirm 再起動 && systemctl reboot ;;
+  4) confirm シャットダウン && systemctl poweroff ;;
+esac

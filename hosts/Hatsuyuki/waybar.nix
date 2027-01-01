@@ -19,6 +19,7 @@
     modules-right = [
       "cpu"
       "memory"
+      "custom/gpu"
       "disk"
       "custom/separator-workspaces"
       "niri/workspaces"
@@ -26,6 +27,7 @@
       "wireplumber"
       "custom/audio-switch"
       "clock"
+      "custom/power"
     ];
 
     "custom/launcher" = {
@@ -64,19 +66,25 @@
     };
     cpu = {
       format = " {usage}%";
-      tooltip = false;
+      tooltip-format = "CPU使用率: {usage}%";
       interval = 2;
     };
     memory = {
       format = " {percentage}%";
-      tooltip = false;
+      tooltip-format = "メモリ: {used:0.1f} / {total:0.1f} GiB";
       interval = 2;
     };
     disk = {
       format = " {percentage_used}%";
-      tooltip = false;
+      tooltip-format = "ディスク（{path}）: {used} / {total}";
       interval = 30;
       path = "/";
+    };
+    "custom/gpu" = {
+      exec = "nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits";
+      format = "󰢮 {}%";
+      tooltip-format = "GPU使用率: {}%";
+      interval = 2;
     };
     "wlr/taskbar" = {
       format = "{icon}";
@@ -112,7 +120,19 @@
     };
     clock = {
       format = "{:%H:%M}";
-      tooltip-format = "{:%Y-%m-%d %A}";
+      # スクロールで前後の月に移動し、右クリックで今月に戻る
+      tooltip-format = "{:%Y-%m-%d %A}\n\n<tt>{calendar}</tt>";
+      calendar.format.today = "<span color='#89b4fa'><b><u>{}</u></b></span>";
+      actions = {
+        on-scroll-up = "shift_down";
+        on-scroll-down = "shift_up";
+        on-click-right = "shift_reset";
+      };
+    };
+    "custom/power" = {
+      format = "󰐥";
+      tooltip-format = "電源メニュー";
+      on-click = "/home/bikkyue/.local/bin/power-menu";
     };
   };
 
@@ -143,13 +163,15 @@
     #custom-terminal,
     #cpu,
     #memory,
+    #custom-gpu,
     #disk,
     #taskbar button,
     #workspaces button,
     #tray,
     #wireplumber,
     #custom-audio-switch,
-    #clock {
+    #clock,
+    #custom-power {
       padding: 0 12px;
       margin: 5px 0;
       border-radius: 10px;
@@ -167,12 +189,21 @@
     #custom-files:hover,
     #custom-terminal:hover,
     #custom-audio-switch:hover,
+    #custom-gpu:hover,
+    #custom-power:hover,
     #cpu:hover,
     #memory:hover,
     #disk:hover,
     #taskbar button:hover,
     #workspaces button:hover {
       background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* GTK の既定の最小幅があると、中の文字が左に寄る */
+    #workspaces button {
+      min-width: 0;
+      padding: 0 16px;
+      color: #e6e9ef;
     }
 
     #taskbar button.active,
@@ -186,8 +217,11 @@
     }
 
     #clock {
-      margin-right: 6px;
       font-weight: bold;
+    }
+
+    #custom-power {
+      margin-right: 6px;
     }
 
     #wireplumber.muted {

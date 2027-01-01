@@ -84,4 +84,10 @@ in
     source = ./audio-switch;
     executable = true;
   };
+
+  # waybarのボタンから呼び出す、電源メニュー
+  home.file.".local/bin/power-menu" = {
+    source = ./power-menu;
+    executable = true;
+  };
 }
